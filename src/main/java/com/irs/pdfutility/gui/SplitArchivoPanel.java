@@ -23,7 +23,6 @@ import com.irs.pdfutility.i18n.I18n;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class SplitArchivoPanel extends JPanel {
 
     private static final Dimension DIMENSION_VALUE = new Dimension(400, 20);
@@ -33,9 +32,9 @@ public class SplitArchivoPanel extends JPanel {
                 BorderFactory.createLineBorder(new Color(0, 0, 0)), 
                 BorderFactory.createEmptyBorder(2, 2, 2, 2));
     
-    private I18n i18n;
+    private final I18n i18n;
     
-    private SplitPanel parent;
+    private final SplitPanel parent;
     
     private JLabel lblNombre;
     private JLabel lblRuta;

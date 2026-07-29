@@ -6,7 +6,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.swing.JOptionPane;
-import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 
 import com.irs.pdfutility.Const;
@@ -44,9 +43,6 @@ public class DividirPaginasFocus implements FocusListener {
     public void focusLost(FocusEvent e) {
         JTextField source = (JTextField) e.getSource();
         int[] pages = null;
-        
-        JRadioButton rbDividirPaginas = this.parent.getSplitOpcionesDivisionPanel().getRbDividirPaginas();
-        System.out.println(rbDividirPaginas.isSelected());
 
         if (Utils.isNotEmpty(source)) {
             boolean ok = true;

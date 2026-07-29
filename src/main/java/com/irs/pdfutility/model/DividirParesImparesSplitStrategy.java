@@ -16,7 +16,7 @@ import com.lowagie.text.pdf.PdfCopy;
  * @author IRS
  * @version 1.0.0
  */
-public class DividirParesImparesSplitStrategy extends AbstractSplitStrategy implements SplitStrategy {
+public class DividirParesImparesSplitStrategy extends AbstractSplitStrategy {
 
 	private static final Logger logger = Logger.getLogger(DividirParesImparesSplitStrategy.class.getName());
 
@@ -31,10 +31,8 @@ public class DividirParesImparesSplitStrategy extends AbstractSplitStrategy impl
 	public void split(SplitModel splitModel) throws SplitException {
 		try {
 			Document document = new Document(splitModel.getSplitReader().getPageSizeWithRotation(1));
-			PdfCopy copyImpar = new PdfCopy(document,
-					new FileOutputStream(buildSplitFileName(splitModel.getNombre(), 1)));
-			PdfCopy copyPar = new PdfCopy(document,
-					new FileOutputStream(buildSplitFileName(splitModel.getNombre(), 2)));
+			PdfCopy copyImpar = new PdfCopy(document, new FileOutputStream(buildFileName(splitModel, 1)));
+			PdfCopy copyPar = new PdfCopy(document, new FileOutputStream(buildFileName(splitModel, 2)));
 
 			document.open();
 			for (int page = 1; page <= splitModel.getPaginas(); page++) {
@@ -59,18 +57,11 @@ public class DividirParesImparesSplitStrategy extends AbstractSplitStrategy impl
 
 		fileName.append(buildPath(splitModel));
 
-		int lengthOfNumberOfPages = String.valueOf(splitModel.getPaginas()).length();
-		String pattern = "%s-%0" + lengthOfNumberOfPages + "d" + Const.EXTENSION_PDF;
-
-		fileName.append(Const.PATH_SEPARATOR);
-		fileName.append(String.format(pattern, Utils.getFileName(splitModel.getNombre()), page));
-
-		return fileName.toString();
-	}
-
-	private String buildSplitFileName(String splitFileName, int page) {
 		String pattern = "%s-" + (page % 2 == 0 ? Const.SUFIX_PAR : Const.SUFIX_IMPAR) + Const.EXTENSION_PDF;
 
-		return String.format(pattern, Utils.getFileName(splitFileName));
+		fileName.append(Const.PATH_SEPARATOR);
+		fileName.append(String.format(pattern, Utils.getFileName(splitModel.getNombre())));
+
+		return fileName.toString();
 	}
 }

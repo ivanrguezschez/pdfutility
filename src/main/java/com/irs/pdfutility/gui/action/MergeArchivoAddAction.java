@@ -2,8 +2,8 @@ package com.irs.pdfutility.gui.action;
 
 import java.awt.event.ActionEvent;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -34,32 +34,39 @@ public class MergeArchivoAddAction extends MergeArchivoBaseAction {
 	@Override
     public void actionPerformed(ActionEvent event) {
 		MergeModel mergeModel = parent.getMergeModel();
-		
-        JFileChooser chooser = new JFileChooser();
+
+        // Crea un selector de archivo usando la última ruta (carpeta salida) seleccionada,
+        // si es null la ruta por defecto es el directorio por defecto del usuario (Documentos en Windows y user.home en unix)
+        JFileChooser chooser = new JFileChooser(mergeModel.getCarpetaSalida());
+        chooser.setDialogTitle(i18n.getMessage("filechooser.merge.add"));
+        chooser.setMultiSelectionEnabled(Boolean.TRUE);
         chooser.setFileFilter(new PdfFilter());
+
         int returnVal = chooser.showOpenDialog(parent);
         
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             try {
-                File selectedFile = chooser.getSelectedFile();
-                PdfReader pdfReader = new PdfReader(new FileInputStream(selectedFile));
-                
-                PdfFileInfo pdfFileInfo = new PdfFileInfo();
-                pdfFileInfo.setFile(selectedFile);
-                pdfFileInfo.setPdfReader(pdfReader);
-                pdfFileInfo.setName(selectedFile.getName());
-                pdfFileInfo.setPath(selectedFile.getParent());
-                pdfFileInfo.setNumberOfPages(pdfReader.getNumberOfPages());
+                File[] selectedFiles = chooser.getSelectedFiles();
+                for (File selectedFile : selectedFiles) {
+                    PdfReader pdfReader = new PdfReader(Files.newInputStream(selectedFile.toPath()));
 
-                // Se añade al modelo de la pantalla
-                mergeModel.addArchivo(pdfFileInfo);
-                
-                // Se añade al modelo de la tabla
-                MergeTableArchivosModel tableModel = (MergeTableArchivosModel) parent.getMergeArchivoPanel().getTableArchivos().getModel();
-                tableModel.addArchivo(pdfFileInfo);
+                    PdfFileInfo pdfFileInfo = new PdfFileInfo();
+                    pdfFileInfo.setFile(selectedFile);
+                    pdfFileInfo.setPdfReader(pdfReader);
+                    pdfFileInfo.setName(selectedFile.getName());
+                    pdfFileInfo.setPath(selectedFile.getParent());
+                    pdfFileInfo.setNumberOfPages(pdfReader.getNumberOfPages());
 
-                if (parent.getMergeModel().isCarpetaOriginal()) {
-                    parent.getMergeModel().setCarpetaSalida(selectedFile.getParent());
+                    // Se añade al modelo de la pantalla
+                    mergeModel.addArchivo(pdfFileInfo);
+
+                    // Se añade al modelo de la tabla
+                    MergeTableArchivosModel tableModel = (MergeTableArchivosModel) parent.getMergeArchivoPanel().getTableArchivos().getModel();
+                    tableModel.addArchivo(pdfFileInfo);
+                }
+                if (mergeModel.isCarpetaOriginal()) {
+                    // Establezco como carpeta salida la ruta del último archivo añadido.
+                    mergeModel.setCarpetaSalida(selectedFiles[selectedFiles.length - 1].getParent());
                 }
             } catch (IOException ex) {
                 logger.log(Level.SEVERE, null, ex);
@@ -72,6 +79,8 @@ public class MergeArchivoAddAction extends MergeArchivoBaseAction {
             
             parent.getMergeArchivoPanel().update();
             parent.getMergeArchivoPanel().refresh();
+
+            parent.getMergeOpcionesSalidaPanel().refresh();
         }
     }
 }

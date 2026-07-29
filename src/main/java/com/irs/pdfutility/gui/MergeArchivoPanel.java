@@ -28,12 +28,11 @@ import com.irs.pdfutility.i18n.I18n;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class MergeArchivoPanel extends JPanel {
     
-    private I18n i18n;
+    private final I18n i18n;
     
-    private MergePanel parent;
+    private final MergePanel parent;
     
     private JTable tableArchivos;
     private JButton btnAdd;
@@ -70,7 +69,7 @@ public class MergeArchivoPanel extends JPanel {
         tableArchivos.getColumnModel().getColumn(3).setPreferredWidth(100);
         tableArchivos.setPreferredScrollableViewportSize(new Dimension(tableArchivos.getWidth(), 130));
         tableArchivos.setFillsViewportHeight(true);
-        tableArchivos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);        
+        tableArchivos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tableArchivos.getSelectionModel().addListSelectionListener(new MergeTableArchivosListSelection(parent));
         
         JScrollPane scrollPane = new JScrollPane(tableArchivos);
@@ -116,6 +115,7 @@ public class MergeArchivoPanel extends JPanel {
         gridBagConstraints.gridy = 0;
         gridBagConstraints.gridheight = 5;
         gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.insets = new Insets(0, 0, 0, 10);
         add(scrollPane, gridBagConstraints);
@@ -155,7 +155,6 @@ public class MergeArchivoPanel extends JPanel {
         gridBagConstraints.anchor = GridBagConstraints.NORTH;
         gridBagConstraints.insets = insets;
         add(btnClean, gridBagConstraints);
-        
     }
       
     public JTable getTableArchivos() {
@@ -173,22 +172,22 @@ public class MergeArchivoPanel extends JPanel {
     	int rowCount = tableArchivos.getRowCount();
     	int selectedRow = tableArchivos.getSelectedRow();
     	
-   		btnDelete.setEnabled(false);
-   		btnUp.setEnabled(false);
-   		btnDown.setEnabled(false);
-   		btnClean.setEnabled(false);
+   		btnDelete.setEnabled(Boolean.FALSE);
+   		btnUp.setEnabled(Boolean.FALSE);
+   		btnDown.setEnabled(Boolean.FALSE);
+   		btnClean.setEnabled(Boolean.FALSE);
    		
    		if (rowCount > 0) {
-    		btnClean.setEnabled(true);
+    		btnClean.setEnabled(Boolean.TRUE);
     	} 
     	if (selectedRow != -1) {
-    		btnDelete.setEnabled(true);
+    		btnDelete.setEnabled(Boolean.TRUE);
     	}
     	if (selectedRow >= 0 && selectedRow < (rowCount - 1)) {
-			btnDown.setEnabled(true);
+			btnDown.setEnabled(Boolean.TRUE);
 		}
     	if (selectedRow > 0 && selectedRow < rowCount ) {
-			btnUp.setEnabled(true);
+			btnUp.setEnabled(Boolean.TRUE);
 		}
     }
 }

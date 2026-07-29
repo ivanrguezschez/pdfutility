@@ -1,10 +1,8 @@
 package com.irs.pdfutility.gui;
 
-import java.awt.Dimension;
+import java.awt.*;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
 import com.irs.pdfutility.Const;
@@ -16,7 +14,6 @@ import com.irs.pdfutility.model.MergeModel;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class MergePanel extends JPanel {
         
     private MergeModel mergeModel;
@@ -37,13 +34,33 @@ public class MergePanel extends JPanel {
         executeButtonPanel = new ExecuteButtonPanel(this, Const.OPTION_MERGE);
             
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setLayout(new GridBagLayout());
 
-        add(mergeArchivoPanel);
-        add(Box.createRigidArea(new Dimension(0, 5)));
-        add(mergeOpcionesSalidaPanel);
-        add(Box.createRigidArea(new Dimension(0, 10)));
-        add(executeButtonPanel);
+        GridBagConstraints gridBagConstraints;
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.weighty = 1.0;
+        gridBagConstraints.fill = GridBagConstraints.BOTH;
+        gridBagConstraints.insets = new Insets(0, 0, 5, 0);
+        add(mergeArchivoPanel, gridBagConstraints);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new Insets(0, 0, 10, 0);
+        add(mergeOpcionesSalidaPanel, gridBagConstraints);
+
+        gridBagConstraints = new GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 2;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
+        add(executeButtonPanel, gridBagConstraints);
     }
 
     public MergeModel getMergeModel() {

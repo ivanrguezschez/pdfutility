@@ -14,6 +14,7 @@ import com.irs.pdfutility.gui.action.DividirNFocus;
 import com.irs.pdfutility.gui.action.DividirPaginasFocus;
 import com.irs.pdfutility.gui.action.SplitOpcionesDivisionAction;
 import com.irs.pdfutility.i18n.I18n;
+import com.irs.pdfutility.model.SplitModel;
 
 /**
  * Panel de opciones de división de Split.
@@ -21,7 +22,6 @@ import com.irs.pdfutility.i18n.I18n;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class SplitOpcionesDivisionPanel extends JPanel {
 
     private final I18n i18n;
@@ -151,38 +151,32 @@ public class SplitOpcionesDivisionPanel extends JPanel {
     }
         
     public void refresh() {
-        parent.getSplitModel().resetOpcionesDivision();
+        SplitModel splitModel = parent.getSplitModel();
+        splitModel.resetOpcionesDivision();
         if (rbDividirIndividuales.isSelected()) {
-            parent.getSplitModel().setDividirIndividuales(true);
+            splitModel.setDividirIndividuales(Boolean.TRUE);
             tfDividirN.setText(null);
-            tfDividirN.setEditable(false);
+            tfDividirN.setEditable(Boolean.FALSE);
             tfDividirPaginas.setText(null);
-            tfDividirPaginas.setEditable(false);
+            tfDividirPaginas.setEditable(Boolean.FALSE);
         } else if (rbDividirParesImpares.isSelected()) {
-            parent.getSplitModel().setDividirParesImpares(true);
+            splitModel.setDividirParesImpares(Boolean.TRUE);
             tfDividirN.setText(null);
-            tfDividirN.setEditable(false);
+            tfDividirN.setEditable(Boolean.FALSE);
             tfDividirPaginas.setText(null);
-            tfDividirPaginas.setEditable(false);
+            tfDividirPaginas.setEditable(Boolean.FALSE);
         } else if (rbDividirN.isSelected()) {
-            parent.getSplitModel().setDividirN(true);
+            parent.getSplitModel().setDividirN(Boolean.TRUE);
             tfDividirPaginas.setText(null);
-            tfDividirPaginas.setEditable(false);
-            tfDividirN.setEditable(true);
+            tfDividirPaginas.setEditable(Boolean.FALSE);
+            tfDividirN.setEditable(Boolean.TRUE);
             tfDividirN.requestFocus();
         } else if (rbDividirPaginas.isSelected()) {
-            parent.getSplitModel().setDividirPaginas(true);
+            parent.getSplitModel().setDividirPaginas(Boolean.TRUE);
             tfDividirN.setText(null);
-            tfDividirN.setEditable(false);
-            tfDividirPaginas.setEditable(true);
+            tfDividirN.setEditable(Boolean.FALSE);
+            tfDividirPaginas.setEditable(Boolean.TRUE);
             tfDividirPaginas.requestFocus();
-        } else {
-            // Valores por defecto
-            parent.getSplitModel().setDividirIndividuales(true);
-            tfDividirN.setText(null);
-            tfDividirN.setEditable(false);
-            tfDividirPaginas.setText(null);
-            tfDividirPaginas.setEditable(false);
         }
     }
 }

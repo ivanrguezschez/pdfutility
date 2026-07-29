@@ -19,7 +19,6 @@ import com.irs.pdfutility.i18n.I18n;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class PdfUtilityFrame extends JFrame {
 
 	private final I18n i18n;
@@ -47,7 +46,7 @@ public class PdfUtilityFrame extends JFrame {
 		mergePanel = new MergePanel();
 		
 		final JTabbedPane tabbedPane = new JTabbedPane();
-		tabbedPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		tabbedPane.setBorder(BorderFactory.createEmptyBorder(10, 10, 15, 10));
 		
 		tabbedPane.addTab(i18n.getMessage("split.panel.title"), 
 				new ImageIcon(i18n.getResource("icon.cut.24")),

@@ -24,11 +24,10 @@ public class MergeModel {
 		super();
 		
 		this.archivos = null;
-
-		this.carpetaOriginal = false;
+		this.carpetaOriginal = Boolean.TRUE;
 		this.carpetaDestino = false;
 		this.carpetaSalida = null;
-		this.sobreescribir = false;
+		this.sobreescribir = Boolean.TRUE;
 	}
 
 	public List<PdfFileInfo> getArchivos() {
@@ -145,9 +144,9 @@ public class MergeModel {
 	}
 	
 	public void resetOpcionesSalida() {
-		setCarpetaOriginal(false);
+		setCarpetaOriginal(Boolean.TRUE);
 		setCarpetaDestino(false);
-		// setCarpetaSalida(null);
-		setSobreescribir(false);
+		setCarpetaSalida(null);
+		setSobreescribir(Boolean.TRUE);
 	}
 }

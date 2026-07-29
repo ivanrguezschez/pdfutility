@@ -16,7 +16,7 @@ import com.lowagie.text.pdf.PdfCopy;
  * @author IRS
  * @version 1.0.0
  */
-public class DividirNSplitStrategy extends AbstractSplitStrategy implements SplitStrategy {
+public class DividirNSplitStrategy extends AbstractSplitStrategy {
 
 	private static final Logger logger = Logger.getLogger(DividirNSplitStrategy.class.getName());
 
@@ -34,8 +34,7 @@ public class DividirNSplitStrategy extends AbstractSplitStrategy implements Spli
 			Document document = new Document(splitModel.getSplitReader().getPageSizeWithRotation(1));
 			PdfCopy[] copys = new PdfCopy[numberOfFiles];
 			for (int i = 0; i < copys.length; i++) {
-				copys[i] = new PdfCopy(document,
-						new FileOutputStream(buildSplitFileName(splitModel.getNombre(), numberOfFiles, i + 1)));
+				copys[i] = new PdfCopy(document, new FileOutputStream(buildFileName(splitModel,i + 1)));
 			}
 			int countPagesPerDocument = 0;
 			int copyIndex = 0;
@@ -75,19 +74,12 @@ public class DividirNSplitStrategy extends AbstractSplitStrategy implements Spli
 
 		fileName.append(buildPath(splitModel));
 
-		int lengthOfNumberOfPages = String.valueOf(splitModel.getPaginas()).length();
-		String pattern = "%s-%0" + lengthOfNumberOfPages + "d" + Const.EXTENSION_PDF;
+		int lengthOfNumberOfFiles = String.valueOf(getNumberOfFiles(splitModel)).length();
+		String pattern = "%s-%0" + lengthOfNumberOfFiles + "d" + Const.EXTENSION_PDF;
 
 		fileName.append(Const.PATH_SEPARATOR);
 		fileName.append(String.format(pattern, Utils.getFileName(splitModel.getNombre()), page));
 
 		return fileName.toString();
-	}
-
-	private String buildSplitFileName(String splitFileName, int numberOfFiles, int fileNumber) {
-		int lengthOfNumberOfFiles = String.valueOf(numberOfFiles).length();
-		String pattern = "%s-%0" + lengthOfNumberOfFiles + "d" + Const.EXTENSION_PDF;
-
-		return String.format(pattern, Utils.getFileName(splitFileName), fileNumber);
 	}
 }

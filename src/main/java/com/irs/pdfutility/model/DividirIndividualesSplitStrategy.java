@@ -18,7 +18,7 @@ import com.lowagie.text.pdf.PdfCopy;
  * @author IRS
  * @version 1.0.0
  */
-public class DividirIndividualesSplitStrategy extends AbstractSplitStrategy implements SplitStrategy {
+public class DividirIndividualesSplitStrategy extends AbstractSplitStrategy {
 
     private static final Logger logger = Logger.getLogger(DividirIndividualesSplitStrategy.class.getName());
      

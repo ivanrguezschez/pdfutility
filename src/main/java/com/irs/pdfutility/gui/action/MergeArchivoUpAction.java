@@ -35,6 +35,8 @@ public class MergeArchivoUpAction extends MergeArchivoBaseAction {
 
 			// Actualizo el elemento seleccionado de la tabla
 			tableArchivos.setRowSelectionInterval(selectedRow - 1, selectedRow - 1);
+
+			parent.getMergeOpcionesSalidaPanel().refresh();
 		}
     }
 }

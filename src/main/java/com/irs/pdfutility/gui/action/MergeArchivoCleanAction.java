@@ -27,5 +27,7 @@ public class MergeArchivoCleanAction extends MergeArchivoBaseAction {
 		
 		parent.getMergeArchivoPanel().update();
         parent.getMergeArchivoPanel().refresh();
+
+		parent.getMergeOpcionesSalidaPanel().refresh();
     }
 }

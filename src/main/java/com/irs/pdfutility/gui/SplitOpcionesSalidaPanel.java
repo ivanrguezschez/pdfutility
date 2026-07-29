@@ -1,8 +1,8 @@
 package com.irs.pdfutility.gui;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.io.File;
 
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
@@ -18,6 +18,7 @@ import com.irs.pdfutility.Const;
 import com.irs.pdfutility.gui.action.SplitOpcionesSalidaAction;
 import com.irs.pdfutility.gui.action.SplitOpcionesSalidaExaminarAction;
 import com.irs.pdfutility.i18n.I18n;
+import com.irs.pdfutility.model.SplitModel;
 
 /**
  * Panel de opciones de salida  de Split.
@@ -25,7 +26,6 @@ import com.irs.pdfutility.i18n.I18n;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class SplitOpcionesSalidaPanel extends JPanel {
 
     private final I18n i18n;
@@ -51,9 +51,7 @@ public class SplitOpcionesSalidaPanel extends JPanel {
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder(i18n.getMessage("opcionesSalida.panel.title")), 
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)));
-               
-        JPanel panelContenedor = new JPanel();
-        panelContenedor.setLayout(new GridBagLayout());
+        setLayout(new GridBagLayout());
                 
         SplitOpcionesSalidaAction opcionesSalidaAction = new SplitOpcionesSalidaAction(parent);
         
@@ -76,8 +74,7 @@ public class SplitOpcionesSalidaPanel extends JPanel {
         
         tfCarpetaDestino = new JTextField(75);
         tfCarpetaDestino.setEditable(false);
-        //tfCarpetaDestino.setEnabled(false);
-                
+
         btnExaminar = new JButton();
         btnExaminar.setIcon(new ImageIcon(i18n.getResource("icon.open.16")));
         btnExaminar.setText(i18n.getMessage("button.examinar"));
@@ -97,49 +94,51 @@ public class SplitOpcionesSalidaPanel extends JPanel {
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridheight = 3;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.gridheight = 3;
-        panelContenedor.add(lblCarpeta, gridBagConstraints);
+        add(lblCarpeta, gridBagConstraints);
         
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);        
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.gridheight = 1;
         gridBagConstraints.gridwidth = 2;
-        panelContenedor.add(rbCarpetaOriginal, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(rbCarpetaOriginal, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);        
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.gridwidth = 2;
-        panelContenedor.add(rbCarpetaDestino, gridBagConstraints);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(rbCarpetaDestino, gridBagConstraints);
         
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);        
-        panelContenedor.add(tfCarpetaDestino, gridBagConstraints);
+        add(tfCarpetaDestino, gridBagConstraints);
                 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 2;
+        gridBagConstraints.anchor = GridBagConstraints.EAST;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);        
-        panelContenedor.add(btnExaminar, gridBagConstraints);
+        add(btnExaminar, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;            
         gridBagConstraints.gridwidth = 3;
-        panelContenedor.add(cbSobreescribir, gridBagConstraints);
-
-        setLayout(new BorderLayout());
-        add(panelContenedor, BorderLayout.LINE_START);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(cbSobreescribir, gridBagConstraints);
     }
 
     public JButton getBtnExaminar() {
@@ -147,25 +146,35 @@ public class SplitOpcionesSalidaPanel extends JPanel {
     }
     
     public void refresh() {
-        parent.getSplitModel().resetOpcionesSalida();
-        
+        SplitModel splitModel = parent.getSplitModel();
+        File archivo = splitModel.getSplitFile();
         if (rbCarpetaOriginal.isSelected()) {
-            parent.getSplitModel().setCarpetaOriginal(true);
-            parent.getSplitModel().setCarpetaSalida(parent.getSplitModel().getRuta());
-            btnExaminar.setEnabled(false);
+            splitModel.setCarpetaOriginal(Boolean.TRUE);
+            splitModel.setCarpetaSalida(null);
+            rbCarpetaOriginal.setText(i18n.getMessage("radioButton.salida.carpeta.original"));
+
+            if (archivo != null) {
+                // Establezco como carpeta de salida la del archivo
+                splitModel.setCarpetaSalida(archivo.getParent());
+                rbCarpetaOriginal.setText(i18n.getMessage("radioButton.salida.carpeta.original") + " (" + splitModel.getCarpetaSalida() + ")");
+            }
+
+            splitModel.setCarpetaDestino(Boolean.FALSE);
+            btnExaminar.setEnabled(Boolean.FALSE);
             tfCarpetaDestino.setText(null);
         } else if (rbCarpetaDestino.isSelected()) {
-            parent.getSplitModel().setCarpetaDestino(true);
-            parent.getSplitModel().setCarpetaSalida(parent.getSplitModel().getCarpetaSalida());
-            btnExaminar.setEnabled(true);
-            tfCarpetaDestino.setText(parent.getSplitModel().getCarpetaSalida());
-        } else {
-            // Valores por defecto
-            parent.getSplitModel().setCarpetaOriginal(true);
-            parent.getSplitModel().setCarpetaSalida(parent.getSplitModel().getRuta());
-            btnExaminar.setEnabled(false);
-            tfCarpetaDestino.setText(null);
+            splitModel.setCarpetaDestino(Boolean.TRUE);
+            if (splitModel.getCarpetaSalida() == null && archivo != null) {
+                // Establezco como carpeta de salida la del archivo si previamente no se seleccionó una carpeta de salida
+                splitModel.setCarpetaSalida(archivo.getParent());
+            }
+            btnExaminar.setEnabled(Boolean.TRUE);
+            tfCarpetaDestino.setText(splitModel.getCarpetaSalida());
+
+            splitModel.setCarpetaOriginal(Boolean.FALSE);
+            rbCarpetaOriginal.setText(i18n.getMessage("radioButton.salida.carpeta.original"));
         }
-        parent.getSplitModel().setSobreescribir(cbSobreescribir.isSelected());
+
+        splitModel.setSobreescribir(cbSobreescribir.isSelected());
     }
 }

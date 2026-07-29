@@ -1,6 +1,5 @@
 package com.irs.pdfutility.gui;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.List;
@@ -19,6 +18,7 @@ import com.irs.pdfutility.Const;
 import com.irs.pdfutility.gui.action.MergeOpcionesSalidaAction;
 import com.irs.pdfutility.gui.action.MergeOpcionesSalidaExaminarAction;
 import com.irs.pdfutility.i18n.I18n;
+import com.irs.pdfutility.model.MergeModel;
 import com.irs.pdfutility.model.PdfFileInfo;
 
 /**
@@ -27,7 +27,6 @@ import com.irs.pdfutility.model.PdfFileInfo;
  * @author IRS
  * @version 1.0.0
  */
-@SuppressWarnings("serial")
 public class MergeOpcionesSalidaPanel extends JPanel {
 
     private final I18n i18n;
@@ -53,9 +52,7 @@ public class MergeOpcionesSalidaPanel extends JPanel {
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder(i18n.getMessage("opcionesSalida.panel.title")), 
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)));
-               
-        JPanel panelContenedor = new JPanel();
-        panelContenedor.setLayout(new GridBagLayout());
+        setLayout(new GridBagLayout());
                 
         MergeOpcionesSalidaAction opcionesSalidaAction = new MergeOpcionesSalidaAction(parent);
         
@@ -78,8 +75,7 @@ public class MergeOpcionesSalidaPanel extends JPanel {
         
         tfCarpetaDestino = new JTextField(75);
         tfCarpetaDestino.setEditable(false);
-        //tfCarpetaDestino.setEnabled(false);
-                
+
         btnExaminar = new JButton();
         btnExaminar.setIcon(new ImageIcon(i18n.getResource("icon.open.16")));
         btnExaminar.setText(i18n.getMessage("button.examinar"));
@@ -93,92 +89,94 @@ public class MergeOpcionesSalidaPanel extends JPanel {
         cbSobreescribir.addActionListener(opcionesSalidaAction);
         
         refresh();
-         
+
         GridBagConstraints gridBagConstraints;
         
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridheight = 3;
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
         gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.gridheight = 3;
-        panelContenedor.add(lblCarpeta, gridBagConstraints);
+        add(lblCarpeta, gridBagConstraints);
         
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);        
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.gridheight = 1;
         gridBagConstraints.gridwidth = 2;
-        panelContenedor.add(rbCarpetaOriginal, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        add(rbCarpetaOriginal, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);        
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.weightx = 1.0;
         gridBagConstraints.gridwidth = 2;
-        panelContenedor.add(rbCarpetaDestino, gridBagConstraints);
+        gridBagConstraints.anchor = GridBagConstraints.WEST;
+        add(rbCarpetaDestino, gridBagConstraints);
         
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);        
-        panelContenedor.add(tfCarpetaDestino, gridBagConstraints);
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 10);
+        add(tfCarpetaDestino, gridBagConstraints);
                 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 2;
-        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);        
-        panelContenedor.add(btnExaminar, gridBagConstraints);
+        gridBagConstraints.anchor = GridBagConstraints.EAST;
+        gridBagConstraints.insets = new java.awt.Insets(0, 0, 0, 0);
+        add(btnExaminar, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;            
         gridBagConstraints.gridwidth = 3;
-        panelContenedor.add(cbSobreescribir, gridBagConstraints);
-
-        setLayout(new BorderLayout());
-        add(panelContenedor, BorderLayout.LINE_START);
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
+        add(cbSobreescribir, gridBagConstraints);
     }
 
     public JButton getBtnExaminar() {
         return btnExaminar;
     }
-    
+
     public void refresh() {
-        parent.getMergeModel().resetOpcionesSalida();
-        List<PdfFileInfo> archivos = parent.getMergeModel().getArchivos();
-                
+        MergeModel mergeModel = parent.getMergeModel();
+        List<PdfFileInfo> archivos = mergeModel.getArchivos();
+
         if (rbCarpetaOriginal.isSelected()) {
-            parent.getMergeModel().setCarpetaOriginal(true);
+            mergeModel.setCarpetaOriginal(Boolean.TRUE);
+            mergeModel.setCarpetaSalida(null);
+            rbCarpetaOriginal.setText(i18n.getMessage("radioButton.salida.carpeta.original"));
+
             if (archivos != null && !archivos.isEmpty()) {
-            	// Establezco como carpeta de salida la del primer arhivo de la tabla
-            	parent.getMergeModel().setCarpetaSalida(archivos.get(0).getPath());
-            } else {
-            	parent.getMergeModel().setCarpetaSalida(null);
+                // Establezco como carpeta de salida la del último archivo de la tabla
+                mergeModel.setCarpetaSalida(archivos.get(archivos.size() - 1).getPath());
+                rbCarpetaOriginal.setText(i18n.getMessage("radioButton.salida.carpeta.original") + " (" + mergeModel.getCarpetaSalida() + ")");
             }
-            btnExaminar.setEnabled(false);
+
+            mergeModel.setCarpetaDestino(Boolean.FALSE);
+            btnExaminar.setEnabled(Boolean.FALSE);
             tfCarpetaDestino.setText(null);
         } else if (rbCarpetaDestino.isSelected()) {
-            parent.getMergeModel().setCarpetaDestino(true);
-            parent.getMergeModel().setCarpetaSalida(parent.getMergeModel().getCarpetaSalida());
-            btnExaminar.setEnabled(true);
-            tfCarpetaDestino.setText(parent.getMergeModel().getCarpetaSalida());
-        } else {
-            // Valores por defecto
-            parent.getMergeModel().setCarpetaOriginal(true);
-            if (archivos != null && !archivos.isEmpty()) {
-            	// Establezco como carpeta de salida la del primer arhivo de la tabla
-            	parent.getMergeModel().setCarpetaSalida(archivos.get(0).getPath());
-            } else {
-            	parent.getMergeModel().setCarpetaSalida(null);
+            mergeModel.setCarpetaDestino(Boolean.TRUE);
+            if (mergeModel.getCarpetaSalida() == null && archivos != null && !archivos.isEmpty()) {
+                // Establezco como carpeta de salida la del último archivo de la tabla si previamente no se seleccionó una carpeta de salida
+                mergeModel.setCarpetaSalida(archivos.get(archivos.size() - 1).getPath());
             }
-            btnExaminar.setEnabled(false);
-            tfCarpetaDestino.setText(null);
+            btnExaminar.setEnabled(Boolean.TRUE);
+            tfCarpetaDestino.setText(mergeModel.getCarpetaSalida());
+
+            mergeModel.setCarpetaOriginal(Boolean.FALSE);
+            rbCarpetaOriginal.setText(i18n.getMessage("radioButton.salida.carpeta.original"));
         }
-        parent.getMergeModel().setSobreescribir(cbSobreescribir.isSelected());
+
+        mergeModel.setSobreescribir(cbSobreescribir.isSelected());
     }
 }

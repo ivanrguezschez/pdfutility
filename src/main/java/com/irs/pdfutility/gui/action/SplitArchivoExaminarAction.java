@@ -3,8 +3,8 @@ package com.irs.pdfutility.gui.action;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -14,6 +14,7 @@ import javax.swing.JOptionPane;
 import com.irs.pdfutility.gui.SplitPanel;
 import com.irs.pdfutility.gui.util.PdfFilter;
 import com.irs.pdfutility.i18n.I18n;
+import com.irs.pdfutility.model.SplitModel;
 import com.lowagie.text.pdf.PdfReader;
 
 /**
@@ -39,23 +40,28 @@ public class SplitArchivoExaminarAction implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent event) {
-        JFileChooser chooser = new JFileChooser();
+        SplitModel splitModel = parent.getSplitModel();
+
+        // Crea un selector de archivo usando la última ruta seleccionada,
+        // si es null la ruta por defecto es el directorio por defecto del usuario (Documentos en Windows y user.home en unix)
+        JFileChooser chooser = new JFileChooser(splitModel.getRuta());
+        chooser.setDialogTitle(i18n.getMessage("filechooser.split.add"));
         chooser.setFileFilter(new PdfFilter());
         
         int returnVal = chooser.showOpenDialog(parent);
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             try {
                 File selectedFile = chooser.getSelectedFile();
-                PdfReader pdfReader = new PdfReader(new FileInputStream(selectedFile));
-                        
-                parent.getSplitModel().setSplitFile(selectedFile);
-                parent.getSplitModel().setSplitReader(pdfReader);
-                parent.getSplitModel().setNombre(selectedFile.getName());
-                parent.getSplitModel().setRuta(selectedFile.getParent());
-                parent.getSplitModel().setPaginas(pdfReader.getNumberOfPages());
+                PdfReader pdfReader = new PdfReader(Files.newInputStream(selectedFile.toPath()));
+
+                splitModel.setSplitFile(selectedFile);
+                splitModel.setSplitReader(pdfReader);
+                splitModel.setNombre(selectedFile.getName());
+                splitModel.setRuta(selectedFile.getParent());
+                splitModel.setPaginas(pdfReader.getNumberOfPages());
                 
-                if (parent.getSplitModel().isCarpetaOriginal()) {
-                    parent.getSplitModel().setCarpetaSalida(parent.getSplitModel().getRuta());
+                if (splitModel.isCarpetaOriginal()) {
+                    splitModel.setCarpetaSalida(splitModel.getRuta());
                 }
             } catch (IOException ex) {
                 logger.log(Level.SEVERE, null, ex);
@@ -63,9 +69,11 @@ public class SplitArchivoExaminarAction implements ActionListener {
                         i18n.getMessage("error.file.open.message"),
                         i18n.getMessage("error.file.open.title"),
                         JOptionPane.ERROR_MESSAGE);
-                parent.getSplitModel().resetArchivo();
+                splitModel.resetArchivo();
             }
             parent.getSplitArchivoPanel().update();
+
+            parent.getSplitOpcionesSalidaPanel().refresh();
         }
     }
 }

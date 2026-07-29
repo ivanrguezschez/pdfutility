@@ -44,18 +44,18 @@ public class SplitModel {
         this.ruta = null;
         this.paginas = 0;
         
-        this.dividirIndividuales = false;
-        this.dividirParesImpares = false;
-        this.dividirN = false;
-        this.dividirPaginas = false;
+        this.dividirIndividuales = Boolean.TRUE;
+        this.dividirParesImpares = Boolean.FALSE;
+        this.dividirN = Boolean.FALSE;
+        this.dividirPaginas = Boolean.FALSE;
         this.pagesPerDocument = 0;
         this.pages = null;
         this.pagesArray = null;
         
-        this.carpetaOriginal = false;
-        this.carpetaDestino = false;
+        this.carpetaOriginal = Boolean.TRUE;
+        this.carpetaDestino = Boolean.FALSE;
         this.carpetaSalida = null;
-        this.sobreescribir = false;
+        this.sobreescribir = Boolean.TRUE;
     }
 
     public File getSplitFile() {
@@ -236,19 +236,19 @@ public class SplitModel {
     }
     
     public void resetOpcionesDivision() {
-        setDividirIndividuales(false);
-        setDividirParesImpares(false);
-        setDividirN(false);
+        setDividirIndividuales(Boolean.TRUE);
+        setDividirParesImpares(Boolean.FALSE);
+        setDividirN(Boolean.FALSE);
         setPagesPerDocument(0);
-        setDividirPaginas(false);
+        setDividirPaginas(Boolean.FALSE);
         setPages(null);
         setPagesArray(null);
     }
     
     public void resetOpcionesSalida() {
-        setCarpetaOriginal(false);
-        setCarpetaDestino(false);
-        //setCarpetaSalida(null);
-        setSobreescribir(false);
+        setCarpetaOriginal(Boolean.TRUE);
+        setCarpetaDestino(Boolean.FALSE);
+        setCarpetaSalida(null);
+        setSobreescribir(Boolean.TRUE);
     }
 }

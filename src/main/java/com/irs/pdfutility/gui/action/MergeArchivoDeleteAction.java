@@ -33,6 +33,8 @@ public class MergeArchivoDeleteAction extends MergeArchivoBaseAction {
 			// Se elimina del modelo de la tabla
 			MergeTableArchivosModel tableModel = (MergeTableArchivosModel) tableArchivos.getModel();
             tableModel.removeArchivo(selectedRow);
+
+			parent.getMergeOpcionesSalidaPanel().refresh();
 		}
     }
 }
