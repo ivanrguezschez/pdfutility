@@ -4,17 +4,19 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
+import javax.swing.*;
 
 import com.irs.pdfutility.gui.MergePanel;
 import com.irs.pdfutility.gui.MergeTableArchivosModel;
+import com.irs.pdfutility.gui.util.PasswordDialog;
 import com.irs.pdfutility.gui.util.PdfFilter;
 import com.irs.pdfutility.model.MergeModel;
 import com.irs.pdfutility.model.PdfFileInfo;
+import com.lowagie.text.exceptions.BadPasswordException;
 import com.lowagie.text.pdf.PdfReader;
 
 /**
@@ -43,44 +45,74 @@ public class MergeArchivoAddAction extends MergeArchivoBaseAction {
         chooser.setFileFilter(new PdfFilter());
 
         int returnVal = chooser.showOpenDialog(parent);
-        
         if (returnVal == JFileChooser.APPROVE_OPTION) {
+            File[] selectedFiles = chooser.getSelectedFiles();
+
             try {
-                File[] selectedFiles = chooser.getSelectedFiles();
                 for (File selectedFile : selectedFiles) {
-                    PdfReader pdfReader = new PdfReader(Files.newInputStream(selectedFile.toPath()));
-
-                    PdfFileInfo pdfFileInfo = new PdfFileInfo();
-                    pdfFileInfo.setFile(selectedFile);
-                    pdfFileInfo.setPdfReader(pdfReader);
-                    pdfFileInfo.setName(selectedFile.getName());
-                    pdfFileInfo.setPath(selectedFile.getParent());
-                    pdfFileInfo.setNumberOfPages(pdfReader.getNumberOfPages());
-
-                    // Se añade al modelo de la pantalla
-                    mergeModel.addArchivo(pdfFileInfo);
-
-                    // Se añade al modelo de la tabla
-                    MergeTableArchivosModel tableModel = (MergeTableArchivosModel) parent.getMergeArchivoPanel().getTableArchivos().getModel();
-                    tableModel.addArchivo(pdfFileInfo);
+                    try {
+                        PdfReader pdfReader = new PdfReader(Files.newInputStream(selectedFile.toPath()));
+                        loadDataFile(selectedFile, pdfReader, null);
+                    } catch (BadPasswordException e) {
+                        PasswordDialog passwordDialog = new PasswordDialog(
+                                (JFrame) parent.getParent().getParent().getParent().getParent().getParent(),
+                                true,
+                                selectedFile.getName());
+                        if (!Objects.isNull(passwordDialog.getPassword())) {
+                            try {
+                                PdfReader pdfReader = new PdfReader(Files.newInputStream(selectedFile.toPath()), passwordDialog.getPassword().getBytes());
+                                loadDataFile(selectedFile, pdfReader, passwordDialog.getPassword());
+                            } catch (IOException ioe) {
+                                processIOException(mergeModel, ioe);
+                            }
+                        }
+                    }
                 }
                 if (mergeModel.isCarpetaOriginal()) {
                     // Establezco como carpeta salida la ruta del último archivo añadido.
                     mergeModel.setCarpetaSalida(selectedFiles[selectedFiles.length - 1].getParent());
                 }
-            } catch (IOException ex) {
-                logger.log(Level.SEVERE, null, ex);
-                JOptionPane.showMessageDialog(parent, 
-                        i18n.getMessage("error.file.open.message"),
-                        i18n.getMessage("error.file.open.title"),
-                        JOptionPane.ERROR_MESSAGE);
-                mergeModel.resetArchivo();
+            } catch (IOException e) {
+                processIOException(mergeModel, e);
             }
-            
+
             parent.getMergeArchivoPanel().update();
             parent.getMergeArchivoPanel().refresh();
 
             parent.getMergeOpcionesSalidaPanel().refresh();
         }
+    }
+
+    private void loadDataFile(File selectedFile, PdfReader pdfReader, String password) {
+        MergeModel mergeModel = parent.getMergeModel();
+        PdfFileInfo pdfFileInfo = new PdfFileInfo();
+        pdfFileInfo.setFile(selectedFile);
+        pdfFileInfo.setPdfReader(pdfReader);
+        pdfFileInfo.setName(selectedFile.getName());
+        pdfFileInfo.setPath(selectedFile.getParent());
+        pdfFileInfo.setNumberOfPages(pdfReader.getNumberOfPages());
+        if (!Objects.isNull(password)) {
+            pdfFileInfo.setPassword(password);
+        }
+
+        // Se añade al modelo de la pantalla
+        mergeModel.addArchivo(pdfFileInfo);
+
+        // Se añade al modelo de la tabla
+        MergeTableArchivosModel tableModel = (MergeTableArchivosModel) parent.getMergeArchivoPanel().getTableArchivos().getModel();
+        tableModel.addArchivo(pdfFileInfo);
+    }
+
+    private void processIOException(MergeModel mergeModel, IOException e) {
+        logger.log(Level.SEVERE, null, e);
+        JOptionPane.showMessageDialog(parent,
+                i18n.getMessage("error.file.open.message"),
+                i18n.getMessage("error.file.open.title"),
+                JOptionPane.ERROR_MESSAGE);
+        mergeModel.resetArchivo();
+
+        // Se eliminan del modelo de la tabla
+        MergeTableArchivosModel tableModel = (MergeTableArchivosModel) parent.getMergeArchivoPanel().getTableArchivos().getModel();
+        tableModel.cleanArchivos();
     }
 }

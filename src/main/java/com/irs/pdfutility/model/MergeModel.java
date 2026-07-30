@@ -91,6 +91,7 @@ public class MergeModel {
 
 	public void addArchivo(PdfFileInfo pdfFileInfo) {
 		int index = 1;
+
 		if (archivos == null) {
 			this.archivos = new ArrayList<>();
 		} else {

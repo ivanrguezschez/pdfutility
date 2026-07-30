@@ -18,6 +18,7 @@ public class PdfFileInfo {
     private String name;
     private String path;
     private int numberOfPages;
+    private String password;
 
     /**
      * Constructor por defecto.
@@ -31,6 +32,7 @@ public class PdfFileInfo {
         this.name = null;
         this.path = null;
         this.numberOfPages = 0;
+        this.password = null;
     }
 
     public int getIndex() {
@@ -81,7 +83,15 @@ public class PdfFileInfo {
         this.numberOfPages = numberOfPages;
     }
 
-	@Override
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    @Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		
@@ -101,6 +111,4 @@ public class PdfFileInfo {
 		
 		return sb.toString();
 	}
-    
-    
 }

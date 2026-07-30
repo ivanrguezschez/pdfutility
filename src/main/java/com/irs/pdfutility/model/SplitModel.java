@@ -19,6 +19,7 @@ public class SplitModel {
     private String nombre;
     private String ruta;
     private int paginas;
+    private String password;
     
     // Opciones de division
     private boolean dividirIndividuales;
@@ -43,6 +44,7 @@ public class SplitModel {
         this.nombre = null;
         this.ruta = null;
         this.paginas = 0;
+        this.password = null;
         
         this.dividirIndividuales = Boolean.TRUE;
         this.dividirParesImpares = Boolean.FALSE;
@@ -96,6 +98,14 @@ public class SplitModel {
 
     public void setPaginas(int paginas) {
         this.paginas = paginas;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public boolean isDividirIndividuales() {
@@ -233,6 +243,7 @@ public class SplitModel {
         setNombre(null);
         setRuta(null);
         setPaginas(0);
+        setPassword(null);
     }
     
     public void resetOpcionesDivision() {

@@ -145,6 +145,8 @@ public class SplitArchivoPanel extends JPanel {
         lblNombreValor.setText(parent.getSplitModel().getNombre());
         lblRutaValor.setText(parent.getSplitModel().getRuta());
         lblPaginasValor.setText(String.valueOf(parent.getSplitModel().getPaginas()));
-        parent.getExecuteButtonPanel().enabledButtonExecute();
+        if (lblNombreValor.getText() != null && lblRutaValor.getText() != null && lblPaginasValor.getText() != null) {
+            parent.getExecuteButtonPanel().enabledButtonExecute();
+        }
     }
 }
